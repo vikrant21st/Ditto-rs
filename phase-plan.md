@@ -54,14 +54,14 @@ Exit gate: utility and domain parity tests pass with no known format or behavior
 
 ## Phase 4 - Database and application core
 
-Status: pending
+Status: in_progress (started at the user's direction while Phases 2 and 3 remain in progress)
 
-- [ ] Inspect the existing SQLite schema and encryption extensions before defining Rust access.
-- [ ] Port database opening, schema compatibility, transactions, migrations, and backup behavior.
-- [ ] Port clip creation, update, delete, duplicate detection, groups, and statistics.
-- [ ] Preserve existing database contents and stored formats without automatic destructive conversion.
+- [x] Inspect the existing SQLite schema and encryption extensions before defining Rust access.
+- [x] Port database opening, schema compatibility, transactions, migrations, and backup behavior.
+- [x] Port clip creation, update, delete, duplicate detection, groups, and statistics.
+- [x] Preserve existing database contents and stored formats without automatic destructive conversion.
 - [ ] Port application lifecycle state and configuration/preferences.
-- [ ] Add crash, corrupt-database, upgrade, and rollback fixtures.
+- [x] Add crash, corrupt-database, upgrade, and rollback fixtures.
 
 Exit gate: existing databases upgrade or remain readable safely and core parity tests pass.
 
