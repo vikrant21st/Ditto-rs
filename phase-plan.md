@@ -15,7 +15,7 @@ Core principles:
 
 ## Phase 1 - Inventory and migration contracts
 
-Status: pending
+Status: complete
 
 - [ ] Inventory all C++ projects, DLLs, helper executables, resources, and build outputs.
 - [ ] Map the shipped runtime: main app, add-ins, encryption, loader, focus helper, setup, and updater/release paths.
