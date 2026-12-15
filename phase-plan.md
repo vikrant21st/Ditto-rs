@@ -80,7 +80,7 @@ Exit gate: each platform service matches the legacy behavior contract and passes
 
 ## Phase 6 - Add-ins, encryption, and native helper projects
 
-Status: pending
+Status: in_progress
 
 - [ ] Define Rust equivalents or compatibility wrappers for `DittoUtil` add-in exports.
 - [ ] Port paste-as-text, paste-image-as-HTML, line-feed removal, read-only, format selection, and text conversion add-ins.
