@@ -82,6 +82,10 @@ name = "ditto-models"
 version = "0.1.0"
 
 [[package]]
+name = "ditto-platform"
+version = "0.1.0"
+
+[[package]]
 name = "ditto-search"
 version = "0.1.0"
 dependencies = [

@@ -67,7 +67,7 @@ Exit gate: existing databases upgrade or remain readable safely and core parity 
 
 ## Phase 5 - Windows platform services
 
-Status: pending
+Status: in_progress
 
 - [ ] Port clipboard monitoring and format capture.
 - [ ] Port clipboard paste and `SendKeys`-equivalent behavior.

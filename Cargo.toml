@@ -6,6 +6,7 @@ members = [
     "crates/data-formats",
     "crates/legacy-oracle",
     "crates/models",
+    "crates/platform",
     "crates/search",
 ]
 default-members = [
@@ -14,6 +15,7 @@ default-members = [
     "crates/data-formats",
     "crates/legacy-oracle",
     "crates/models",
+    "crates/platform",
     "crates/search",
 ]
 
