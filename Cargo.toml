@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/config",
+    "crates/data-formats",
+    "crates/legacy-oracle",
+    "crates/models",
+    "crates/search",
+]
+default-members = [
+    "crates/config",
+    "crates/data-formats",
+    "crates/legacy-oracle",
+    "crates/models",
+    "crates/search",
+]
+
+[workspace.package]
+edition = "2021"
+license = "GPL-3.0-only"
+version = "0.1.0"

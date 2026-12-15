@@ -28,7 +28,7 @@ Exit gate: migration inventory is complete and each later phase has named contra
 
 ## Phase 2 - Rust workspace, test harness, and legacy oracle
 
-Status: pending
+Status: in_progress
 
 - [ ] Create the Rust workspace and establish the latest stable toolchain.
 - [ ] Define cross-platform-neutral crates for models, data formats, search, and configuration.

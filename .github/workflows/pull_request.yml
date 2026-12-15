@@ -24,3 +24,33 @@ jobs:
         
       - name: Build 64bit
         run: msbuild CP_Main_10.sln /p:Configuration=Release /p:Platform=x64
+
+  rust:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - x86_64-pc-windows-msvc
+          - aarch64-pc-windows-msvc
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Check formatting
+        if: matrix.target == 'x86_64-pc-windows-msvc'
+        run: cargo fmt --all -- --check
+
+      - name: Lint and test x64
+        if: matrix.target == 'x86_64-pc-windows-msvc'
+        run: |
+          cargo clippy --workspace --all-targets --locked -- --deny warnings
+          cargo test --workspace --target ${{ matrix.target }} --locked
+
+      - name: Build target
+        run: cargo build --workspace --target ${{ matrix.target }} --locked
