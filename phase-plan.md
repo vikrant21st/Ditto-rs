@@ -41,7 +41,7 @@ Exit gate: Rust tests can run against legacy behavior and CI produces both targe
 
 ## Phase 3 - Pure utility and domain modules
 
-Status: pending
+Status: in_progress (started at the user's direction while Phase 2's hosted Windows CI gate remains blocked)
 
 - [ ] Port deterministic text, regex, slug, CRC, hashing, and conversion helpers.
 - [ ] Port clipboard format models and format aggregation rules.
