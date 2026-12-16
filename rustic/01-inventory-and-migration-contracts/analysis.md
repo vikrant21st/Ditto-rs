@@ -27,5 +27,6 @@
 ## Validation notes
 
 - Validation is documentation/inventory-only for this phase. Commands used: `git status --short --branch`, repository globbing, targeted source/config view, and ripgrep searches.
-- No build or test was run because no Phase 1 executable behavior or Rust code was introduced.
+- A repository-wide Rust baseline check was also run with `cargo test --workspace`; it passed 66 unit/integration tests with 0 failures.
+- No build or test failure required a code fix because no Phase 1 executable behavior or Rust code was introduced and the baseline suite is currently green.
 - Exit-gate review: confirmed inventory exists, runtime/release paths are mapped, persistence formats are documented, C1-C8 later-phase contracts are named, and fixture acquisition scenarios are recorded.

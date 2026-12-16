@@ -14,4 +14,4 @@ Exit gate: Rust add-in contracts and encryption round-trip/compatibility tests p
 - [done] Record exact native ABI requirements for DittoUtil, ICU Loader, focus DLL, and FocusHighlight helper; add compatible Rust boundary contracts where host-independent.
 - [blocked] Add captured third-party add-in/helper DLL fixtures and execute native helper lifecycle tests; no such fixtures or Windows x64/ARM64 host are available.
 - [done] Run focused and workspace validation and update this phase analysis.
-- [pending] Close the phase exit gate after captured native compatibility fixtures and Windows x64/ARM64 add-in/helper integration tests pass.
+- [blocked] Close the phase exit gate after captured native compatibility fixtures and Windows x64/ARM64 add-in/helper integration tests pass. Blocked by unavailable third-party DLL/helper fixtures and the lack of a Windows integration host/runner.

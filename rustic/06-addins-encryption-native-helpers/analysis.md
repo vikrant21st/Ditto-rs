@@ -41,3 +41,13 @@
 - Passed `/home/codespace/.cargo/bin/cargo clippy --workspace --all-targets --locked -- -D warnings`.
 - Passed `/home/codespace/.cargo/bin/cargo fmt --all -- --check` and `git diff --check`.
 - Native MFC/Win32 add-in/helper loading and Windows x64/ARM64 integration remain unverified. Phase 6 remains in progress; the legacy C++ implementations remain the required fallback.
+
+## Resume validation - 2026-12-15
+
+- `git status --short --branch` showed a clean worktree on branch `rustic`.
+- Re-ran `/home/codespace/.cargo/bin/cargo test -p ditto-addins -p ditto-encryption --locked`: 14 focused unit tests passed.
+- Re-ran `/home/codespace/.cargo/bin/cargo test --workspace --locked`: all workspace unit and integration test targets passed.
+- Re-ran `/home/codespace/.cargo/bin/cargo clippy --workspace --all-targets --locked -- -D warnings`: passed.
+- Re-ran `/home/codespace/.cargo/bin/cargo fmt --all -- --check`: passed.
+- Cross-checked `ditto-addins` and `ditto-encryption` for both `x86_64-pc-windows-msvc` and `aarch64-pc-windows-msvc`: both passed.
+- Confirmed both Windows targets are installed locally, but no Windows host/runner or captured third-party helper/add-in fixtures are available. Native DLL loading and lifecycle execution cannot be completed in this Linux environment.

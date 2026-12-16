@@ -13,4 +13,5 @@ Exit gate: Rust tests run against legacy behavior, and CI builds both Windows x6
 - [done] Add sanitized fixtures and test adapters for database, preferences, XML, and clipboard-format inputs.
 - [done] Add Windows x64 and ARM64 Rust build jobs to pull-request CI without changing release behavior.
 - [done] Establish documented format, lint, test, and Windows integration-test commands.
+- [done] Run all locally available x64 gate activities: format, lint, workspace tests, and the exact Windows x64 target build attempt.
 - [blocked] Confirm hosted Windows CI builds both MSVC targets; this requires a pull-request run on Windows runners, which has not been triggered.

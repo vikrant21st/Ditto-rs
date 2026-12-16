@@ -26,11 +26,18 @@
 ## Validation notes
 
 - Initial inspection: `git status --short --branch`, targeted repository globs, workflow reads, and source searches.
+- Repository/CI inspection on resume: no active pull request is available for the local `rustic` branch, and recent pull-request workflow runs are limited to unrelated branches.
 - Rust toolchain probe: `rustc --version && cargo --version` failed because `rustc` is not installed.
 - Installed the stable Rust toolchain locally after adding the workspace manifests; local version: `rustc 1.100.1`.
 - Passed `cargo fmt --all -- --check`.
 - Passed `cargo clippy --workspace --all-targets -- -D warnings`.
+- Revalidated on 2026-12-16: `cargo fmt --all -- --check` passed.
+- Revalidated on 2026-12-16: `cargo clippy --workspace --all-targets --locked -- --deny warnings` passed.
 - Passed `cargo test --workspace`; all five fixture contract tests pass, including the Rust-to-C++ call against the bundled SQLite amalgamation.
+- Revalidated on 2026-12-16: `cargo test --workspace` passed with 66 unit/integration tests and 0 failures.
+- Local x64 gate revalidation on 2026-12-16: `cargo test --workspace --locked` passed with 66 unit/integration tests and 0 failures.
+- Local exact-target attempts on 2026-12-16: `cargo build --workspace --target x86_64-pc-windows-msvc --locked` and `cargo test -p ditto-legacy-oracle --target x86_64-pc-windows-msvc --locked` were blocked by the Linux host's missing MSVC `lib.exe`; both native Rust/C++ build paths currently select GNU tooling and cannot produce MSVC archives.
+- Confirmed the Rust x86_64-pc-windows-msvc standard libraries are installed, but this host lacks the MSVC compiler/linker toolchain and cannot execute Windows binaries.
 - Independently compiled the bundled SQLite amalgamation and C++ adapter with the local C/C++ compilers and executed the SQL fixture; the oracle returned two `Main` rows.
 - Parsed `.github/workflows/pull_request.yml` successfully with Ruby YAML and reviewed its x64/ARM64 matrix.
 - The hosted Windows x64 and ARM64 jobs have not run. This Linux workspace has no MSVC compiler, so target builds and Windows integration execution remain the exit-gate blocker until pull-request CI runs.
