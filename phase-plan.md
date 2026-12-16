@@ -13,6 +13,14 @@ Core principles:
 - Do not remove legacy code or release paths until the final gate passes.
 - Preserve local-first behavior: no login, cloud, or telemetry.
 
+## Validation scope for all phases
+
+For every phase, ignore tests and completion gates that require hosted CI, ARM64 hardware or
+execution, the legacy implementation or legacy fixtures, installer/package execution, code
+signing, or other unavailable external release infrastructure. These are out of scope for phase
+implementation and must not block completion of the work that can be validated locally. Record
+such exclusions where relevant; do not claim those external validations passed.
+
 ## Phase 1 - Inventory and migration contracts
 
 Status: complete

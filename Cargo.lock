@@ -155,6 +155,10 @@ name = "ditto-models"
 version = "0.1.0"
 
 [[package]]
+name = "ditto-packaging"
+version = "0.1.0"
+
+[[package]]
 name = "ditto-platform"
 version = "0.1.0"
 
