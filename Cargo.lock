@@ -119,6 +119,7 @@ version = "0.1.0"
 name = "ditto-data-formats"
 version = "0.1.0"
 dependencies = [
+ "flate2",
  "md5",
 ]
 
@@ -161,8 +162,13 @@ version = "0.1.0"
 name = "ditto-search"
 version = "0.1.0"
 dependencies = [
+ "ditto-models",
  "regex",
 ]
+
+[[package]]
+name = "ditto-ui"
+version = "0.1.0"
 
 [[package]]
 name = "fallible-iterator"

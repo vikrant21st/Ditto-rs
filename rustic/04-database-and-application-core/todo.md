@@ -19,9 +19,11 @@ Exit gate: existing databases remain readable or upgrade safely without data los
 - [done] Port persistence-neutral database-path preferences, usage counters, and application-session state.
 - [done] Add Unicode INI read/write, typed preference conversion, settings-source precedence, and environment-variable expansion.
 - [done] Add package-specific AppData directory mapping and source-selection coverage.
-- [in_progress] Implement native Windows known-folder discovery, registry import, and no-replace INI migration.
-- [in_progress] Add Windows coverage for denied write access and successful read-only database access.
+- [done] Implement native Windows known-folder discovery, registry import, and no-replace INI migration.
+- [done] Add Windows coverage for denied write access and successful read-only database access.
 - [done] Add sanitized current, legacy-upgrade, and corrupt fixtures plus read-only, backup/restore, rollback, and concurrent-open tests.
 - [done] Add interrupted-transaction recovery coverage for the last committed database state.
 - [done] Run the focused shared parity suite and workspace format, lint, and test suites.
-- [blocked] Build Windows x64/ARM64 targets and execute native registry/AppData/read-only tests: the Windows target is unavailable, and `rustup` is unavailable in this environment.
+- [done] Revalidate native Windows x64 registry/AppData/read-only tests and the workspace build.
+- [done] Cross-build the workspace for Windows ARM64.
+- [blocked] Execute ARM64 native integration binaries: an ARM64 cross-build passes, but no ARM64 Windows host is available locally.

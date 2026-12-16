@@ -9,3 +9,4 @@ path = "src/lib.rs"
 
 [dependencies]
 md5 = "0.7"
+flate2 = "1.1.11"

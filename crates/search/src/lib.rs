@@ -82,9 +82,56 @@ pub fn regex_matches_exact(pattern: &str, value: &str) -> Result<bool, regex::Er
     Ok(regex::Regex::new(&anchored_pattern)?.is_match(value))
 }
 
+use ditto_models::ClipItem;
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum ClipSort {
+    #[default]
+    OrderAscending,
+    OrderDescending,
+    TimestampAscending,
+    TimestampDescending,
+    TextAscending,
+}
+
+pub fn filter_clips_by_text(clips: &[ClipItem], query: &str) -> Vec<ClipItem> {
+    let needle = query.to_lowercase();
+    clips
+        .iter()
+        .filter(|clip| query.is_empty() || clip.text.to_lowercase().contains(&needle))
+        .cloned()
+        .collect()
+}
+
+pub fn filter_clips_by_group(clips: &[ClipItem], group_id: i64) -> Vec<ClipItem> {
+    clips
+        .iter()
+        .filter(|clip| clip.group_id == group_id)
+        .cloned()
+        .collect()
+}
+
+pub fn sort_clips(clips: &mut [ClipItem], sort: ClipSort) {
+    clips.sort_by(|left, right| match sort {
+        ClipSort::OrderAscending => left.clip_order.cmp(&right.clip_order),
+        ClipSort::OrderDescending => right.clip_order.cmp(&left.clip_order),
+        ClipSort::TimestampAscending => left.timestamp.cmp(&right.timestamp),
+        ClipSort::TimestampDescending => right.timestamp.cmp(&left.timestamp),
+        ClipSort::TextAscending => left.text.to_lowercase().cmp(&right.text.to_lowercase()),
+    });
+}
+
+pub fn clip_texts_match(left: &ClipItem, right: &ClipItem) -> bool {
+    left.text == right.text
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{regex_matches_exact, wildcard_matches};
+    use super::{
+        clip_texts_match, filter_clips_by_group, filter_clips_by_text, regex_matches_exact,
+        sort_clips, wildcard_matches, ClipSort,
+    };
+    use ditto_models::ClipItem;
 
     #[test]
     fn wildcard_supports_stars_questions_and_optional_units() {
@@ -113,5 +160,49 @@ mod tests {
         assert!(regex_matches_exact(r"\d{4}", "2026").unwrap());
         assert!(!regex_matches_exact(r"\d{4}", "year 2026").unwrap());
         assert!(regex_matches_exact("(", "anything").is_err());
+    }
+
+    fn clip(id: i64, text: &str, group_id: i64, timestamp: i64, order: i64) -> ClipItem {
+        ClipItem {
+            id,
+            text: text.to_owned(),
+            group_id,
+            timestamp,
+            clip_order: order,
+            sticky: false,
+        }
+    }
+
+    #[test]
+    fn stable_clip_filter_group_sort_and_comparison_contracts() {
+        let clips = vec![
+            clip(1, "Banana", 2, 20, 3),
+            clip(2, "apple", 1, 30, 1),
+            clip(3, "Apricot", 1, 10, 2),
+        ];
+        assert_eq!(
+            filter_clips_by_text(&clips, "app")
+                .iter()
+                .map(|item| item.id)
+                .collect::<Vec<_>>(),
+            vec![2]
+        );
+        assert_eq!(
+            filter_clips_by_group(&clips, 1)
+                .iter()
+                .map(|item| item.id)
+                .collect::<Vec<_>>(),
+            vec![2, 3]
+        );
+
+        let mut sorted = clips.clone();
+        sort_clips(&mut sorted, ClipSort::TextAscending);
+        assert_eq!(
+            sorted.iter().map(|item| item.id).collect::<Vec<_>>(),
+            vec![2, 3, 1]
+        );
+
+        assert!(clip_texts_match(&clips[1], &clip(99, "apple", 1, 30, 1)));
+        assert!(!clip_texts_match(&clips[0], &clips[1]));
     }
 }

@@ -25,6 +25,15 @@
 
 ## Validation notes
 
+- Resume validation on 2026-12-16:
+  - `cargo fmt --all -- --check` passed.
+  - `cargo clippy --workspace --all-targets --locked -- --deny warnings` passed.
+  - `cargo test --workspace --target x86_64-pc-windows-msvc --locked` passed on Windows x64.
+  - `cargo build --workspace --target x86_64-pc-windows-msvc --locked` passed under the MSVC environment.
+  - `cargo build --workspace --target aarch64-pc-windows-msvc --locked` passed under the MSVC environment.
+  - The local MSVC environment was created by installing Visual Studio Build Tools and the Rust MSVC x64/ARM64 targets.
+  - Hosted Windows pull-request CI has not run this local change set, so the hosted-run confirmation remains blocked.
+
 - Initial inspection: `git status --short --branch`, targeted repository globs, workflow reads, and source searches.
 - Repository/CI inspection on resume: no active pull request is available for the local `rustic` branch, and recent pull-request workflow runs are limited to unrelated branches.
 - Rust toolchain probe: `rustc --version && cargo --version` failed because `rustc` is not installed.

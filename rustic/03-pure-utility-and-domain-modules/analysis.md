@@ -27,6 +27,18 @@
 
 ## Validation notes
 
+- 2026-12-16 local continuation implementation:
+  - Added text whitespace/line-ending normalization and UTF-8/UTF-16LE conversion helpers.
+  - Added legacy-oriented slug transliteration and separator handling.
+  - Added CF_HTML parsing/serialization with byte-offset and fragment round-trip tests.
+  - Added version-1 `.dto` zlib payload, text append, SQLite envelope export, and SQLite envelope import APIs with a round-trip test.
+  - Added stable clip domain types plus text/group filtering, sorting, and text comparison APIs.
+  - Passed `cargo test -p ditto-data-formats -p ditto-search -p ditto-models -p ditto-database --locked`.
+  - Passed `cargo clippy --workspace --all-targets --locked -- --deny warnings`.
+  - The remaining shared C++/Rust differential fixture step is not complete because no phase-specific captured legacy utility/serialization fixtures were available.
+
+- Resume validation on 2026-12-16: the full Windows x64 workspace test gate passed, including 66 crate tests plus 5 legacy-oracle fixture tests; the workspace also cross-built for Windows ARM64.
+
 - Initial inspection: Phase plan, Phase 1 contracts/fixtures/persistence docs, Phase 2 tracking, Rust crate placeholders, pull-request workflow, and relevant legacy helper/aggregator/serialization source files.
 - Repository was clean on branch `rustic` at `6b514fb` before Phase 3 tracking changes.
 - Passed `/home/codespace/.cargo/bin/cargo fmt --all -- --check`.

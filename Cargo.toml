@@ -10,6 +10,7 @@ members = [
     "crates/models",
     "crates/platform",
     "crates/search",
+    "crates/ui",
 ]
 default-members = [
     "crates/config",
@@ -21,6 +22,7 @@ default-members = [
     "crates/models",
     "crates/platform",
     "crates/search",
+    "crates/ui",
 ]
 
 [workspace.package]

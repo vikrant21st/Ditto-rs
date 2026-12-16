@@ -11,10 +11,10 @@ Exit gate: utility and domain parity tests pass with no known format or behavior
 - [done] Characterize legacy pure-helper contracts and identify reusable Phase 1 fixtures before implementing ports.
 - [done] Port CRC32/MD5 compatibility helpers and RTF CRC normalization with focused tests.
 - [done] Port regex matching and legacy wildcard matching with focused tests.
-- [pending] Port the remaining text normalization, slug generation, and encoding conversion helpers with focused contract tests.
+- [done] Port the remaining text normalization, slug generation, and encoding conversion helpers with focused contract tests.
 - [done] Add pure CF_TEXT, CF_UNICODETEXT, and file-drop-to-text aggregation functions with payload-contract tests.
-- [pending] Port CF_HTML parsing/serialization and complete clipboard format models.
-- [pending] Port version-1 `.dto` import/export serialization and append semantics without accessing a live clipboard or database.
-- [pending] Port search, filtering, grouping, sorting, and clip comparison behavior using stable domain types.
-- [pending] Identify and port script/add-in-facing value and domain types that belong in this phase.
+- [done] Port CF_HTML parsing/serialization and complete clipboard format models.
+- [done] Port version-1 `.dto` import/export serialization and append semantics without accessing a live clipboard or database.
+- [done] Port search, filtering, grouping, sorting, and clip comparison behavior using stable domain types.
+- [done] Identify and port script/add-in-facing value and domain types that belong in this phase.
 - [pending] Extend the shared test harness to compare Rust results with legacy behavior on sanitized fixtures, then run format, lint, test, and target builds where available.

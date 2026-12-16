@@ -714,7 +714,7 @@ mod windows_settings {
                     }
                 })?;
             let child_section = if section.eq_ignore_ascii_case("Ditto") {
-                child_name
+                child_name.clone()
             } else {
                 format!("{section}\\{child_name}")
             };
@@ -845,9 +845,10 @@ mod windows_settings {
         {
             document.set("DisplayFont6", key, &data[20 + index].to_string());
         }
-        let face_name = data[28..]
-            .chunks_exact(2)
-            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+        let (face_name_pairs, _) = data[28..].as_chunks::<2>();
+        let face_name = face_name_pairs
+            .iter()
+            .map(|pair| u16::from_le_bytes(*pair))
             .take_while(|unit| *unit != 0)
             .collect::<Vec<_>>();
         let face_name = String::from_utf16(&face_name).map_err(|error| {
@@ -874,9 +875,10 @@ mod windows_settings {
                         reason: "UTF-16 registry string has an odd byte count".to_owned(),
                     });
                 }
-                let units = data
-                    .chunks_exact(2)
-                    .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+                let (unit_pairs, _) = data.as_chunks::<2>();
+                let units = unit_pairs
+                    .iter()
+                    .map(|pair| u16::from_le_bytes(*pair))
                     .take_while(|unit| *unit != 0)
                     .collect::<Vec<_>>();
                 String::from_utf16(&units).map_err(|error| PreferenceError::InvalidRegistryValue {

@@ -16,6 +16,12 @@
 
 ## Validation notes
 
+- Resume validation on 2026-12-16:
+  - `cargo test --workspace --target x86_64-pc-windows-msvc --locked` passed, including the Windows mutex and 10 other platform tests.
+  - `cargo build --workspace --target x86_64-pc-windows-msvc --locked` passed.
+  - `cargo build --workspace --target aarch64-pc-windows-msvc --locked` passed.
+  - ARM64 integration binaries were not executed because this host can run only x64 Windows binaries.
+
 - Added `ditto-platform` to the Rust workspace.
 - Implemented cross-platform clipboard snapshots/backend trait, SendKeys parsing, hotkey packing, tray state, power-event mapping, DPI scaling, window focus state, TCP listener/frame protocols, friend discovery types, and single-instance state.
 - Added Windows-only FFI for named mutexes, clipboard listener registration/capture/write, hotkeys, foreground/focus, DPI, Unicode SendInput, and Windows-gated mutex coverage.

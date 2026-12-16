@@ -51,3 +51,11 @@
 - Re-ran `/home/codespace/.cargo/bin/cargo fmt --all -- --check`: passed.
 - Cross-checked `ditto-addins` and `ditto-encryption` for both `x86_64-pc-windows-msvc` and `aarch64-pc-windows-msvc`: both passed.
 - Confirmed both Windows targets are installed locally, but no Windows host/runner or captured third-party helper/add-in fixtures are available. Native DLL loading and lifecycle execution cannot be completed in this Linux environment.
+
+## Resume validation - 2026-12-16
+
+- Re-ran and passed `cargo clippy --workspace --all-targets --locked -- --deny warnings`.
+- Re-ran and passed `cargo test --workspace --target x86_64-pc-windows-msvc --locked`.
+- Windows x64 and ARM64 Rust workspace builds passed under an initialized MSVC environment.
+- Captured third-party add-in/helper DLL fixtures are still unavailable.
+- Native DLL lifecycle remains blocked on a Windows integration host and real helper/add-in binaries.

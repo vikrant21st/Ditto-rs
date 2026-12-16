@@ -24,6 +24,20 @@
 
 ## Validation notes
 
+- 2026-12-16 continuation validation:
+  - The native Windows known-folder, registry import, no-replace INI migration, and read-only database work is recorded as complete.
+  - Added and verified version-1 `.dto` SQLite export/import APIs and exact zlib payload round-trip coverage.
+  - Passed focused database/data-format/search tests and the workspace Clippy gate locally.
+
+- Resume validation on 2026-12-16:
+  - Fixed an owned-value compile error in Windows registry subkey enumeration.
+  - Fixed two Clippy `chunks_exact(2)` findings in legacy font and registry string decoding.
+  - Found and fixed the Windows read-only database gate: `open_database(..., ReadWrite, ...)` now rejects a file whose Windows file permissions are read-only before opening SQLite.
+  - `cargo clippy --workspace --all-targets --locked -- --deny warnings` passed.
+  - `cargo test --workspace --target x86_64-pc-windows-msvc --locked` passed with 66 crate tests and 5 oracle fixture tests.
+  - Windows x64 and ARM64 workspace builds passed under an initialized MSVC environment.
+  - The legacy C++ solution cannot complete locally with the available Build Tools: v145 is unavailable and MFC/`afxwin.h` components remain unavailable after the Native Desktop workload attempt.
+
 - Read the phase plan, Phase 2 tracking, Phase 3 tracking, persistence contracts, fixture plan, current SQLite fixture/oracle, and the relevant `DatabaseUtilities.cpp` and `CppSQLite3.cpp` source.
 - Repository was clean on branch `rustic` at `a961342` before Phase 4 tracking changes.
 - Confirmed stock SQLite compatibility is appropriate for the observed active DB open path; no active key call is made.

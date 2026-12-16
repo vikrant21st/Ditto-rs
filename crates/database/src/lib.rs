@@ -1,6 +1,8 @@
-use ditto_data_formats::ClipboardPayload;
+use ditto_data_formats::{ClipboardPayload, DtoFormatPayload, DtoV1};
 use flate2::read::GzDecoder;
+use flate2::read::ZlibDecoder;
 use flate2::write::GzEncoder;
+use flate2::write::ZlibEncoder;
 use flate2::Compression;
 use rusqlite::{params, Connection, OpenFlags, OptionalExtension, TransactionBehavior};
 use std::error::Error;
@@ -8,6 +10,7 @@ use std::fmt;
 use std::fs::{self, File, OpenOptions};
 use std::io;
 use std::io::copy;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -827,6 +830,16 @@ pub fn open_database(
     mode: DatabaseOpenMode,
     busy_timeout: Duration,
 ) -> Result<Connection, DatabaseError> {
+    if mode == DatabaseOpenMode::ReadWrite
+        && fs::metadata(path)
+            .map(|metadata| metadata.permissions().readonly())
+            .unwrap_or(false)
+    {
+        return Err(DatabaseError::InvalidDatabase(
+            "database file is read-only".to_owned(),
+        ));
+    }
+
     let flags = match mode {
         DatabaseOpenMode::ReadOnly => OpenFlags::SQLITE_OPEN_READ_ONLY,
         DatabaseOpenMode::ReadWrite => OpenFlags::SQLITE_OPEN_READ_WRITE,
@@ -949,6 +962,107 @@ pub fn preserve_unrecognized_database(path: &Path) -> Result<PathBuf, DatabaseEr
     Ok(destination)
 }
 
+/// Exports a Ditto database into the legacy version-1 `.dto` SQLite schema.
+///
+/// Payload blobs are stored with zlib compression and `lOriginalSize` retains
+/// the exact uncompressed byte length required by the legacy importer.
+pub fn export_dto_v1(source: &Connection, destination: &Path) -> Result<(), DatabaseError> {
+    if destination.exists() {
+        return Err(DatabaseError::InvalidDatabase(
+            "DTO destination already exists".to_owned(),
+        ));
+    }
+
+    let mut destination = Connection::open(destination)?;
+    let transaction =
+        destination.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    transaction.execute_batch(
+        "CREATE TABLE Main (lID INTEGER PRIMARY KEY, lVersion INTEGER, mText TEXT);
+         CREATE TABLE Data (lID INTEGER PRIMARY KEY, lParentID INTEGER, strClipBoardFormat TEXT, lOriginalSize INTEGER, ooData BLOB);",
+    )?;
+
+    let mut main = source.prepare("SELECT lID, mText FROM Main")?;
+    let mut rows = main.query([])?;
+    while let Some(row) = rows.next()? {
+        let main_id: i64 = row.get(0)?;
+        let description: String = row.get(1)?;
+        transaction.execute(
+            "INSERT INTO Main (lID, lVersion, mText) VALUES (?1, 1, ?2)",
+            params![main_id, description],
+        )?;
+
+        let mut data = source.prepare(
+            "SELECT strClipBoardFormat, ooData FROM Data WHERE lParentID = ?1 ORDER BY lID DESC",
+        )?;
+        let mut data_rows = data.query(params![main_id])?;
+        while let Some(data_row) = data_rows.next()? {
+            let format_name: String = data_row.get(0)?;
+            let plain: Vec<u8> = data_row.get(1)?;
+            let mut encoder = ZlibEncoder::new(Vec::new(), Compression::default());
+            encoder.write_all(&plain)?;
+            let compressed = encoder.finish()?;
+            let original_size = i64::try_from(plain.len()).map_err(|_| {
+                DatabaseError::InvalidDatabase(
+                    "DTO payload is too large for SQLite integer size".to_owned(),
+                )
+            })?;
+            transaction.execute(
+                "INSERT INTO Data (lParentID, strClipBoardFormat, lOriginalSize, ooData) VALUES (?1, ?2, ?3, ?4)",
+                params![main_id, format_name, original_size, compressed],
+            )?;
+        }
+    }
+    transaction.commit()?;
+    Ok(())
+}
+
+/// Imports version-1 `.dto` rows without adding them to a live database or
+/// accessing the Windows clipboard.
+pub fn import_dto_v1(dto: &Path) -> Result<Vec<DtoV1>, DatabaseError> {
+    let connection = Connection::open(dto)?;
+    let mut main = connection
+        .prepare("SELECT lID, lVersion, mText FROM Main WHERE lVersion = 1 ORDER BY lID DESC")?;
+    let mut rows = main.query([])?;
+    let mut result = Vec::new();
+    while let Some(row) = rows.next()? {
+        let main_id: i64 = row.get(0)?;
+        let description: String = row.get(2)?;
+        let mut data = connection.prepare(
+            "SELECT strClipBoardFormat, lOriginalSize, ooData FROM Data WHERE lParentID = ?1 ORDER BY lID DESC",
+        )?;
+        let mut data_rows = data.query(params![main_id])?;
+        let mut formats = Vec::new();
+        while let Some(data_row) = data_rows.next()? {
+            let format_name: String = data_row.get(0)?;
+            let original_size: i64 = data_row.get(1)?;
+            let compressed: Vec<u8> = data_row.get(2)?;
+            let original_size = usize::try_from(original_size).map_err(|_| {
+                DatabaseError::InvalidDatabase("DTO payload original size is negative".to_owned())
+            })?;
+            let mut decoder = ZlibDecoder::new(compressed.as_slice());
+            let mut plain = Vec::new();
+            decoder.read_to_end(&mut plain).map_err(|error| {
+                DatabaseError::InvalidDatabase(format!("DTO payload decompression failed: {error}"))
+            })?;
+            if plain.len() != original_size {
+                return Err(DatabaseError::InvalidDatabase(
+                    "DTO payload size differs from lOriginalSize".to_owned(),
+                ));
+            }
+            formats.push(DtoFormatPayload {
+                format_name,
+                original_size,
+                zlib_data: compressed,
+            });
+        }
+        result.push(DtoV1 {
+            description,
+            formats,
+        });
+    }
+    Ok(result)
+}
+
 /// Gzip-compresses a database file to a new destination without replacing files.
 pub fn backup_database(source: &Path, destination: &Path) -> Result<(), DatabaseError> {
     let (temporary, file) = reserve_temporary_file(destination_parent(destination), "backup")?;
@@ -989,13 +1103,13 @@ pub fn restore_database(
 mod tests {
     use super::{
         backup_database, classify_database_path, column_exists, create_group, create_schema,
-        database_counts, default_database_path, delete_clip, ensure_database, insert_clip,
-        last_clip_order, last_sticky_order, next_clip_order, next_sticky_order, open_database,
-        portable_marker_exists, preserve_unrecognized_database, replace_clip_payloads,
-        restore_database, should_defer_missing_database_creation, table_exists, update_clip,
-        upgrade_schema, validate_current_schema, ClipUpdate, DatabaseCounts, DatabaseError,
-        DatabaseOpenMode, DatabasePathRoot, DuplicatePolicy, EnsureDatabaseOutcome, InsertOutcome,
-        NewClip,
+        database_counts, default_database_path, delete_clip, ensure_database, export_dto_v1,
+        import_dto_v1, insert_clip, last_clip_order, last_sticky_order, next_clip_order,
+        next_sticky_order, open_database, portable_marker_exists, preserve_unrecognized_database,
+        replace_clip_payloads, restore_database, should_defer_missing_database_creation,
+        table_exists, update_clip, upgrade_schema, validate_current_schema, ClipUpdate,
+        DatabaseCounts, DatabaseError, DatabaseOpenMode, DatabasePathRoot, DuplicatePolicy,
+        EnsureDatabaseOutcome, InsertOutcome, NewClip,
     };
     use ditto_data_formats::ClipboardPayload;
     use ditto_legacy_oracle::execute_fixture;
@@ -1693,6 +1807,7 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
+    #[allow(clippy::permissions_set_readonly_false)]
     fn windows_readonly_file_rejects_readwrite_open_without_fallback() {
         let database = TemporaryDatabase::new();
         {
@@ -1912,5 +2027,35 @@ mod tests {
             .collect::<rusqlite::Result<_>>()
             .expect("read recovered rows");
         assert_eq!(rows, ["committed"]);
+    }
+
+    #[test]
+    fn dto_v1_export_import_round_trips_description_and_zlib_payloads() {
+        let mut source = Connection::open_in_memory().expect("open source database");
+        create_schema(&mut source).expect("create source schema");
+        source
+            .execute(
+                "INSERT INTO Main (lID, lDate, mText) VALUES (7, 1, 'Version one clip')",
+                [],
+            )
+            .expect("insert source clip");
+        source
+            .execute(
+                "INSERT INTO Data (lParentID, strClipBoardFormat, ooData)
+                 VALUES (7, 'CF_TEXT', ?1)",
+                [b"Ditto\0".as_slice()],
+            )
+            .expect("insert source payload");
+
+        let destination = TemporaryDatabase::new();
+        export_dto_v1(&source, &destination.0).expect("export DTO");
+        let imported = import_dto_v1(&destination.0).expect("import DTO");
+
+        assert_eq!(imported.len(), 1);
+        assert_eq!(imported[0].description, "Version one clip");
+        assert_eq!(imported[0].formats.len(), 1);
+        assert_eq!(imported[0].formats[0].format_name, "CF_TEXT");
+        assert_eq!(imported[0].formats[0].original_size, 6);
+        assert_eq!(imported[0].formats[0].decompress().unwrap(), b"Ditto\0");
     }
 }
